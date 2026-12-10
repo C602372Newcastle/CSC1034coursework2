@@ -42,22 +42,48 @@ class QuestionManager:
         if questions is not None:
             self.questions = questions
         else:   self.questions = []
+
     def get_questions(self):
         return self.questions
+
     def __str__(self):
         return f"{self.questions}"
+
     def __repr__(self):
         return f"questions={self.questions}"
+
     def add_question(self, question):
-        pass
+        temptotal=0
+        for mquestion in self.questions:
+            if question.get_topic() == mquestion.get_topic():
+                temptotal+=1
+        if temptotal>=20: raise RuntimeError(f"This topic has the max number of questions")
+        else: self.questions.append(question)
+
     def remove_question(self, question):
-        pass
+        if question in self.questions:
+            self.questions.remove(question)
+
     def edit_question(self, old_question, new_question):
-        pass
+        self.questions.remove(old_question)
+        try:    self.questions.append(new_question)
+        except: self.questions.append(old_question)
+        #new question must pass new_question requirements, otherwise the removed question is readded
+
     def search_by_text(self, text):
-        pass
+        return_questions=[]
+        for question in self.questions:
+            if text.lower() in question.get_text().lower():
+                return_questions.append(question)
+        return return_questions
+
     def search_by_total_marks(self, total_marks):
-        pass
+        return_questions=[]
+        for question in self.questions:
+            if question.get_total_marks() == total_marks:
+                return_questions.append(question)
+        return return_questions
+
     def get_questions_by_topic_and_last_attempt(self, topic, last_attempt):
         pass
     def get_category_count_per_topic(self):
