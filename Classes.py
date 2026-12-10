@@ -1,10 +1,21 @@
 class Question:
+    #constructor
     def __init__(self, text, options, answers, marks_per_answer, topic, last_attempt):
-        pass
+        self.text = text
+        self.options = options
+        self.answers = answers
+        self.marks_per_answer = marks_per_answer
+        self.topic = topic
+        self.last_attempt = last_attempt
     def get_text(self):
-        pass
+        return str(self.text)
     def get_options(self):
-        pass
+        #Returns options as string e.g.
+        string_options=""
+        for key,value in self.options.items():
+            string_options+=f"{key}:{value}"
+        return string_options
+
     def get_answers(self):
         pass
     def get_marks_per_answer(self):
