@@ -10,11 +10,8 @@ class Question:
     def get_text(self):
         return str(self.text)
     def get_options(self):
-        #Returns options as string e.g.
-        string_options=""
-        for key,value in self.options.items():
-            string_options+=f"{key}:{value}"
-        return string_options
+        #Returns options as dict
+        return dict(self.options)
 
     def get_answers(self):
         pass
