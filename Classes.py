@@ -12,19 +12,18 @@ class Question:
     def get_options(self):
         #Returns options as dict
         return dict(self.options)
-
     def get_answers(self):
-        pass
+        return set(self.answers)
     def get_marks_per_answer(self):
-        pass
+        return int(self.marks_per_answer)
     def get_topic(self):
-        pass
+        return str(self.topic)
     def get_last_attempt(self):
-        pass
+        return bool(self.last_attempt)
     def __str__(self):
-        pass
+        return f"{self.text},{str(self.options)},{str(self.answers)},{str(self.marks_per_answer)},{self.topic},{str(self.last_attempt)}"
     def __repr__(self):
-        pass
+        return f"text={self.text}, options={self.options},answers={self.answers}, marks_per_answer={self.marks_per_answer}, topic={self.topic}, last_attempt={self.last_attempt}"
     def __eq__(self, other):
         pass
     def __hash__(self):
