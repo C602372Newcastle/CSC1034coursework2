@@ -1,6 +1,10 @@
 class Question:
     #constructor
     def __init__(self, text, options, answers, marks_per_answer, topic, last_attempt):
+        if len(answers) <=1: raise ValueError("Answer list must have at least one element")
+        for answer in answers:
+            if answer not in options: raise ValueError("Answer must be an option")
+        if marks_per_answer < 1: raise ValueError("Marks per answer must be positive")
         self.text = text
         self.options = options
         self.answers = answers
@@ -32,3 +36,37 @@ class Question:
         return hash(str(self))
     def get_total_marks(self):
         return self.marks_per_answer*len(self.answers)
+
+class QuestionManager:
+    def __init__(self, questions):
+        if questions is not None:
+            self.questions = questions
+        else:   self.questions = []
+    def get_questions(self):
+        return self.questions
+    def __str__(self):
+        return f"{self.questions}"
+    def __repr__(self):
+        return f"questions={self.questions}"
+    def add_question(self, question):
+        pass
+    def remove_question(self, question):
+        pass
+    def edit_question(self, old_question, new_question):
+        pass
+    def search_by_text(self, text):
+        pass
+    def search_by_total_marks(self, total_marks):
+        pass
+    def get_questions_by_topic_and_last_attempt(self, topic, last_attempt):
+        pass
+    def get_category_count_per_topic(self):
+        pass
+    def get_total_marks_per_topic(self, topics):
+        pass
+    def get_last_attempt_count_per_topic(self):
+        pass
+    def load_from_file(self, file_name):
+        pass
+    def save_to_file(self, file_name):
+        pass
