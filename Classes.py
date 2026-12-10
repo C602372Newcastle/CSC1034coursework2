@@ -25,9 +25,10 @@ class Question:
     def __repr__(self):
         return f"text={self.text}, options={self.options},answers={self.answers}, marks_per_answer={self.marks_per_answer}, topic={self.topic}, last_attempt={self.last_attempt}"
     def __eq__(self, other):
-        pass
+        if hash(self)==hash(other):
+            return True
+        else: return False
     def __hash__(self):
-        pass
+        return hash(str(self))
     def get_total_marks(self):
-        pass
-
+        return self.marks_per_answer*len(self.answers)
