@@ -1,14 +1,20 @@
 import csv
 import json
+from ftplib import error_reply
 
 
 class Question:
     #constructor
     def __init__(self, text, options, answers, marks_per_answer, topic, last_attempt):
+        #validation
         if len(answers) <1: raise ValueError("Answer list must have at least one element")
         for answer in answers:
             if answer not in options: raise ValueError("Answer must be an option")
         if marks_per_answer < 1: raise ValueError("Marks per answer must be positive")
+        if len(options) != 4: raise ValueError("Questions must have 4 options")
+        #/validation
+        self.text = text
+        self.options = options
         self.text = text
         self.options = options
         self.answers = answers
@@ -18,7 +24,6 @@ class Question:
     def get_text(self):
         return str(self.text)
     def get_options(self):
-        #Returns options as dict
         return dict(self.options)
     def get_answers(self):
         return set(self.answers)
@@ -155,12 +160,63 @@ class QuestionManager:
                     "last_attempt": question.get_last_attempt()
                 })
 
+#TESTING
 
-q1=Question("goobo",{"a":"bdsofi","b":"bigger"},{"b"},1,"maths",False)
-q2=Question("goawdasobo",{"a":"bdswadofi","b":"rudolph"},{"a"},2,"french",True)
+#Normal Case
 
-qmnger1= QuestionManager()
-#print(qmnger1.get_total_marks_per_topic(["french","maths"]))
-print(qmnger1.get_questions())
-qmnger1.load_from_file("test.csv")
-print(qmnger1.get_questions())
+q1=Question("What is the capital of France",{"a":"Paris","b":"Champaign","c":"Toulouse","d":"Nice"},{"a"},1,"geography",False)
+q2=Question("What is 1+4",{"a":"17","b":"8","c":"5","d":"10"},{"c"},2,"maths",True)
+
+new_question_manager=QuestionManager([q1,q2])
+q3=Question("When did ww1 begin?",{"a":"2012","b":"1914","c":"10 bc","d":"200"},{"b"},2,"history",True)
+new_question_manager.add_question(q3)
+print(new_question_manager.get_questions())
+print(new_question_manager.get_last_attempt_count_per_topic())
+print(new_question_manager.get_questions_by_topic_and_last_attempt("history",True))
+print(new_question_manager.get_questions_by_topic_and_last_attempt("history",False))
+print(new_question_manager.search_by_total_marks(2))
+
+q4=Question("What is 5+3",{"a":"17","b":"8","c":"5","d":"19"},{"b"},3,"maths",True)
+new_question_manager.add_question(q4)
+print(new_question_manager.get_total_marks_per_topic(["maths","history","geography"]))
+new_question_manager.save_to_file("test.csv")
+new_question_manager.load_from_file("test.csv")
+print(new_question_manager.get_questions())
+print(new_question_manager.search_by_total_marks(2))
+new_question_manager.edit_question(q4,Question("What is 5+8",{"a":"17","b":"8","c":"13","d":"19"},{"c"},3,"maths",True))
+print(new_question_manager.search_by_text("5"))
+new_question_manager.remove_question(Question("What is 5+8",{"a":"17","b":"8","c":"13","d":"19"},{"c"},3,"maths",True))
+print(new_question_manager.get_questions())
+
+print(new_question_manager.get_category_count_per_topic())
+
+#Boundary Case
+
+for i in range(20):
+    try:
+        q5=Question(f"testtext{i}",{"a":"Paris","b":"Champaign","c":"Toulouse","d":"Nice"},{"a"},1,"art",False)
+        new_question_manager.add_question(q5)
+        print(new_question_manager.get_questions())
+    except RuntimeError as er:
+        print(f"{er} at {i} attempts")
+
+for i in range(21):
+    try:
+        q5=Question(f"testtext{i}",{"a":"Paris","b":"Champaign","c":"Toulouse","d":"Nice"},{"a"},1,"testtopic",False)
+        new_question_manager.add_question(q5)
+        print(new_question_manager.get_questions())
+    except RuntimeError as er:
+        print(f"{er} at {i} attempts")
+
+#Exceptional case
+
+try:
+    q6=Question("test",{},{},3,"maths",True)
+except ValueError as er:
+    print(er)
+
+try:
+    q6=Question("test",{243,34},{4,32},3,"maths",True)
+except ValueError as er:
+    print(er)
+
