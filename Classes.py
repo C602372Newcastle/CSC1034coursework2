@@ -1,4 +1,5 @@
 import csv
+import json
 
 
 class Question:
@@ -42,12 +43,12 @@ class Question:
 
 
 class QuestionManager:
-    def __init__(self, questions):
+    def __init__(self, questions=None):
         if questions is not None:
             self.questions = questions
         else:   self.questions = []
 
-    def get_questions(self):
+    def get_questions(self,):
         return self.questions
 
     def __str__(self):
@@ -131,16 +132,24 @@ class QuestionManager:
 
 
     def load_from_file(self, file_name):
-        pass
+        with open(file_name, "r",newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                options=json.loads(row["options"])
+                answers=set(json.loads(row["answers"]))
+                marks_per_answer=int(json.loads(row["marks_per_answer"]))
+                new_question = Question(text=row["text"],options=options,answers=answers,marks_per_answer=marks_per_answer,topic=row["topic"],last_attempt=row["last_attempt"])
+                self.add_question(new_question)
+
     def save_to_file(self, file_name):
-        with open(file_name, "w") as f:
+        with open(file_name, "w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=["text", "options", "answers", "marks_per_answer","topic", "last_attempt"])
             writer.writeheader()
             for question in self.questions:
                 writer.writerow({
                     "text":question.get_text(),
-                    "options": question.get_options(),
-                    "answers": question.get_answers(),
+                    "options": json.dumps(question.get_options()),
+                    "answers": json.dumps(list(question.get_answers())),
                     "marks_per_answer": question.get_marks_per_answer(),
                     "topic": question.get_topic(),
                     "last_attempt": question.get_last_attempt()
@@ -150,7 +159,8 @@ class QuestionManager:
 q1=Question("goobo",{"a":"bdsofi","b":"bigger"},{"b"},1,"maths",False)
 q2=Question("goawdasobo",{"a":"bdswadofi","b":"rudolph"},{"a"},2,"french",True)
 
-qmnger1= QuestionManager([q1,q2])
+qmnger1= QuestionManager()
 #print(qmnger1.get_total_marks_per_topic(["french","maths"]))
-print(qmnger1.get_last_attempt_count_per_topic())
-qmnger1.save_to_file("test.csv")
+print(qmnger1.get_questions())
+qmnger1.load_from_file("test.csv")
+print(qmnger1.get_questions())
