@@ -1,3 +1,6 @@
+import csv
+
+
 class Question:
     #constructor
     def __init__(self, text, options, answers, marks_per_answer, topic, last_attempt):
@@ -120,7 +123,7 @@ class QuestionManager:
             if question.get_topic() not in topic_count_dict:
                 topic_count_dict[question.get_topic()]={True:0, False:0}
 
-        for topic, value in topic_count_dict:
+        for topic, value in topic_count_dict.items():
             for question in self.questions:
                 if topic == question.get_topic():
                     value[question.get_last_attempt()] += 1
@@ -130,10 +133,24 @@ class QuestionManager:
     def load_from_file(self, file_name):
         pass
     def save_to_file(self, file_name):
-        pass
+        with open(file_name, "w") as f:
+            writer = csv.DictWriter(f, fieldnames=["text", "options", "answers", "marks_per_answer","topic", "last_attempt"])
+            writer.writeheader()
+            for question in self.questions:
+                writer.writerow({
+                    "text":question.get_text(),
+                    "options": question.get_options(),
+                    "answers": question.get_answers(),
+                    "marks_per_answer": question.get_marks_per_answer(),
+                    "topic": question.get_topic(),
+                    "last_attempt": question.get_last_attempt()
+                })
+
 
 q1=Question("goobo",{"a":"bdsofi","b":"bigger"},{"b"},1,"maths",False)
 q2=Question("goawdasobo",{"a":"bdswadofi","b":"rudolph"},{"a"},2,"french",True)
 
 qmnger1= QuestionManager([q1,q2])
 #print(qmnger1.get_total_marks_per_topic(["french","maths"]))
+print(qmnger1.get_last_attempt_count_per_topic())
+qmnger1.save_to_file("test.csv")
