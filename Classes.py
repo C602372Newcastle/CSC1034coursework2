@@ -1,7 +1,7 @@
 class Question:
     #constructor
     def __init__(self, text, options, answers, marks_per_answer, topic, last_attempt):
-        if len(answers) <=1: raise ValueError("Answer list must have at least one element")
+        if len(answers) <1: raise ValueError("Answer list must have at least one element")
         for answer in answers:
             if answer not in options: raise ValueError("Answer must be an option")
         if marks_per_answer < 1: raise ValueError("Marks per answer must be positive")
@@ -37,6 +37,7 @@ class Question:
     def get_total_marks(self):
         return self.marks_per_answer*len(self.answers)
 
+
 class QuestionManager:
     def __init__(self, questions):
         if questions is not None:
@@ -58,7 +59,9 @@ class QuestionManager:
             if question.get_topic() == mquestion.get_topic():
                 temptotal+=1
         if temptotal>=20: raise RuntimeError(f"This topic has the max number of questions")
-        else: self.questions.append(question)
+        else:
+            if question not in self.get_questions():
+                self.questions.append(question)
 
     def remove_question(self, question):
         if question in self.questions:
@@ -85,14 +88,52 @@ class QuestionManager:
         return return_questions
 
     def get_questions_by_topic_and_last_attempt(self, topic, last_attempt):
-        pass
+        return_questions=[]
+        for question in self.questions:
+            if topic == question.get_topic() and last_attempt == question.get_last_attempt():
+                return_questions.append(question)
+        return return_questions
+
     def get_category_count_per_topic(self):
-        pass
+        topic_count_dict={}
+        for question in self.questions:
+            if question.get_topic() in topic_count_dict:
+                topic_count_dict[question.get_topic()] += 1
+            else:
+                topic_count_dict[question.get_topic()]=1
+        return topic_count_dict
+
+
     def get_total_marks_per_topic(self, topics):
-        pass
+        topic_mark_count_dict={}
+        for question in self.questions:
+            if question.get_topic() in topic_mark_count_dict:
+                topic_mark_count_dict[question.get_topic()] += question.get_total_marks()
+            else:
+                if question.get_topic() in topics:
+                    topic_mark_count_dict[question.get_topic()]=question.get_total_marks()
+        return topic_mark_count_dict
+
     def get_last_attempt_count_per_topic(self):
-        pass
+        topic_count_dict={}
+        for question in self.questions:
+            if question.get_topic() not in topic_count_dict:
+                topic_count_dict[question.get_topic()]={True:0, False:0}
+
+        for topic, value in topic_count_dict:
+            for question in self.questions:
+                if topic == question.get_topic():
+                    value[question.get_last_attempt()] += 1
+        return topic_count_dict
+
+
     def load_from_file(self, file_name):
         pass
     def save_to_file(self, file_name):
         pass
+
+q1=Question("goobo",{"a":"bdsofi","b":"bigger"},{"b"},1,"maths",False)
+q2=Question("goawdasobo",{"a":"bdswadofi","b":"rudolph"},{"a"},2,"french",True)
+
+qmnger1= QuestionManager([q1,q2])
+#print(qmnger1.get_total_marks_per_topic(["french","maths"]))
